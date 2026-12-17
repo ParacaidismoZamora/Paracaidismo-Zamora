@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bandeja · Skydive Jalisco</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪂</text></svg>">
+<style>
+  :root {
+    --fondo: #f3f4f6; --panel: #ffffff; --borde: #e5e7eb; --texto: #111827; --suave: #6b7280;
+    --acento: #0f766e; --acento-claro: #ccfbf1; --entrante: #ffffff; --saliente: #dcfce7; --bot: #e0f2fe;
+    --alerta: #b45309; --alerta-claro: #fef3c7; --peligro: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #0b1120; --panel: #111827; --borde: #1f2937; --texto: #f3f4f6; --suave: #9ca3af;
+      --acento: #2dd4bf; --acento-claro: #134e4a; --entrante: #1f2937; --saliente: #14532d; --bot: #0c4a6e;
+      --alerta: #fbbf24; --alerta-claro: #451a03; --peligro: #f87171; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--borde); background: var(--panel); color: var(--texto);
+    border-radius: 8px; padding: 7px 12px; }
+  button.principal { background: var(--acento); color: #fff; border-color: var(--acento); }
+  button:disabled { opacity: .5; cursor: default; }
+  input, textarea { font: inherit; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 9px 11px; width: 100%; }
+  .oculto { display: none !important; }
+
+  /* acceso */
+  #acceso { min-height: 100%; display: grid; place-items: center; padding: 16px; }
+  #acceso form { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 24px; width: min(360px, 100%); display: grid; gap: 12px; }
+  #acceso h1 { margin: 0 0 4px; font-size: 20px; }
+  .nota { color: var(--suave); font-size: 13px; }
+  .error { color: var(--peligro); font-size: 13px; min-height: 1em; }
+
+  /* app */
+  #app { height: 100%; display: grid; grid-template-columns: 340px 1fr; }
+  #lista { border-right: 1px solid var(--borde); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  #lista header { padding: 12px; border-bottom: 1px solid var(--borde); display: grid; gap: 8px; }
+  #lista .fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #lista h2 { margin: 0; font-size: 17px; }
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filtros button { padding: 4px 10px; font-size: 13px; border-radius: 99px; }
+  .filtros button.activo { background: var(--acento-claro); border-color: var(--acento); }
+  #contactos { overflow-y: auto; flex: 1; }
+  .contacto { padding: 10px 12px; border-bottom: 1px solid var(--borde); cursor: pointer; display: grid; gap: 2px; }
+  .contacto:hover, .contacto.sel { background: var(--acento-claro); }
+  .contacto .arriba { display: flex; justify-content: space-between; gap: 8px; }
+  .contacto .nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .contacto .hora { color: var(--suave); font-size: 12px; white-space: nowrap; }
+  .contacto .abajo { display: flex; justify-content: space-between; gap: 8px; color: var(--suave); font-size: 13px; }
+  .contacto .vista { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip { font-size: 11px; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+  .chip.humano { background: var(--alerta-claro); color: var(--alerta); }
+  .chip.pausa { background: var(--borde); color: var(--suave); }
+  .chip.nuevos { background: var(--acento); color: #fff; }
+  #mas { margin: 10px auto; display: block; }
+
+  #chat { display: flex; flex-direction: column; min-height: 0; }
+  #chat header { padding: 10px 14px; border-bottom: 1px solid var(--borde); background: var(--panel); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #chat header .quien { flex: 1; min-width: 160px; }
+  #chat header .quien b { display: block; }
+  #chat header .quien span { color: var(--suave); font-size: 13px; }
+  #volver { display: none; }
+  #datos { font-size: 12px; color: var(--suave); padding: 6px 14px; border-bottom: 1px solid var(--borde); background: var(--panel); }
+  #mensajes { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: min(560px, 85%); padding: 7px 10px; border-radius: 10px; white-space: pre-wrap; word-wrap: break-word; border: 1px solid var(--borde); }
+  .msg.entrante { align-self: flex-start; background: var(--entrante); }
+  .msg.saliente { align-self: flex-end; background: var(--saliente); }
+  .msg.bot { background: var(--bot); }
+  .msg .pie { font-size: 11px; color: var(--suave); margin-top: 3px; text-align: right; }
+  .msg.fallido { border-color: var(--peligro); }
+  .vacio { margin: auto; color: var(--suave); text-align: center; padding: 20px; }
+  #redactar { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--borde); background: var(--panel); }
+  #redactar textarea { resize: none; height: 44px; max-height: 140px; }
+
+  @media (max-width: 760px) {
+    #app { grid-template-columns: 1fr; }
+    #app.viendo #lista { display: none; }
+    #app:not(.viendo) #chat { display: none; }
+    #volver { display: inline-block; }
+  }
+</style>
+</head>
+<body>
+
+<section id="acceso">
+  <form id="formAcceso">
+    <h1>🪂 Bandeja del equipo</h1>
+    <div class="nota">Skydive Jalisco y Paracaidismo Nayarit</div>
+    <input id="correo" type="email" placeholder="Correo" autocomplete="username" required>
+    <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+    <button class="principal" type="submit">Entrar</button>
+    <div class="error" id="errorAcceso"></div>
+  </form>
+</section>
+
+<section id="app" class="oculto">
+  <aside id="lista">
+    <header>
+      <div class="fila"><h2>Conversaciones</h2><button id="salir" title="Cerrar sesión">Salir</button></div>
+      <input id="buscar" type="search" placeholder="Buscar por nombre o teléfono">
+      <div class="filtros">
+        <button data-f="todos" class="activo">Todos</button>
+        <button data-f="humano">🔔 Necesitan persona</button>
+        <button data-f="nuevos">No leídos</button>
+        <button data-f="pausados">Bot en pausa</button>
+      </div>
+    </header>
+    <div id="contactos"></div>
+  </aside>
+
+  <main id="chat">
+    <div class="vacio" id="sinChat">Elige una conversación de la lista.</div>
+    <header class="oculto" id="cabecera">
+      <button id="volver">← Volver</button>
+      <div class="quien"><b id="nombre"></b><span id="telefono"></span></div>
+      <button id="pausar">⏸ Pausar a Valentina</button>
+      <button id="reactivar">▶ Reactivar a Valentina</button>
+    </header>
+    <div id="datos" class="oculto"></div>
+    <div id="mensajes" class="oculto"></div>
+    <form id="redactar" class="oculto">
+      <textarea id="texto" placeholder="Escribe tu respuesta… (Valentina se calla 24 h al contestar tú)"></textarea>
+      <button class="principal" type="submit" id="enviar">Enviar</button>
+    </form>
+  </main>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://lhazuonozrhcytlvgtko.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZhZYVFrGsi0Od7khY0YyvA_oAkt-ypA"; // pública: los datos los protegen las reglas de acceso
+const FUNCION = SUPABASE_URL + "/functions/v1/whatsapp";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+let contactos = [], actual = null, filtro = "todos", pagina = 0, canal = null;
+const POR_PAGINA = 100;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tel = (w) => { const d = String(w || ""); return d.length >= 10 ? "+" + d.slice(0, d.length - 10) + " " + d.slice(-10, -7) + " " + d.slice(-7, -4) + " " + d.slice(-4) : d; };
+function cuando(iso) {
+  if (!iso) return "";
+  const d = new Date(iso), hoy = new Date();
+  return d.toDateString() === hoy.toDateString()
+    ? d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+}
+
+// ---------- acceso
+$("formAcceso").onsubmit = async (e) => {
+  e.preventDefault();
+  $("errorAcceso").textContent = "";
+  const { error } = await db.auth.signInWithPassword({ email: $("correo").value.trim(), password: $("clave").value });
+  if (error) { $("errorAcceso").textContent = "Correo o contraseña incorrectos."; return; }
+  iniciar();
+};
+$("salir").onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+async function iniciar() {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return;
+  $("acceso").classList.add("oculto");
+  $("app").classList.remove("oculto");
+  await cargarContactos(true);
+  escuchar();
+}
+
+// ---------- lista
+async function cargarContactos(reiniciar) {
+  if (reiniciar) { pagina = 0; contactos = []; }
+  let q = db.from("contactos").select("*").order("ultimo_mensaje", { ascending: false, nullsFirst: false })
+    .range(pagina * POR_PAGINA, pagina * POR_PAGINA + POR_PAGINA - 1);
+  const b = $("buscar").value.trim();
+  if (b) q = q.or(`nombre.ilike.%${b.replace(/[,()]/g, "")}%,wa_id.ilike.%${b.replace(/\D/g, "") || "x"}%`);
+  if (filtro === "humano") q = q.eq("requiere_humano", true);
+  if (filtro === "nuevos") q = q.gt("no_leidos", 0);
+  if (filtro === "pausados") q = q.eq("pausado", true);
+  const { data, error } = await q;
+  if (error) { $("contactos").innerHTML = `<div class="vacio">No se pudo cargar: ${esc(error.message)}</div>`; return; }
+  contactos = contactos.concat(data);
+  pintarLista(data.length === POR_PAGINA);
+}
+function pintarLista(hayMas) {
+  $("contactos").innerHTML = contactos.map((c) => `
+    <div class="contacto ${actual?.id === c.id ? "sel" : ""}" data-id="${c.id}">
+      <div class="arriba"><span class="nombre">${esc(c.nombre || tel(c.wa_id))}</span><span class="hora">${cuando(c.ultimo_mensaje)}</span></div>
+      <div class="abajo"><span class="vista">${esc(tel(c.wa_id))}</span><span>
+        ${c.requiere_humano ? '<span class="chip humano">🔔 persona</span>' : ""}
+        ${c.pausado ? '<span class="chip pausa">pausa</span>' : ""}
+        ${c.no_leidos > 0 ? `<span class="chip nuevos">${c.no_leidos}</span>` : ""}</span></div>
+    </div>`).join("") + (hayMas ? '<button id="mas">Ver más</button>' : "") +
+    (contactos.length ? "" : '<div class="vacio">No hay conversaciones.</div>');
+  document.querySelectorAll(".contacto").forEach((el) => el.onclick = () => abrir(el.dataset.id));
+  if ($("mas")) $("mas").onclick = () => { pagina++; cargarContactos(false); };
+}
+let espera;
+$("buscar").oninput = () => { clearTimeout(espera); espera = setTimeout(() => cargarContactos(true), 300); };
+document.querySelectorAll(".filtros button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".filtros button").forEach((x) => x.classList.remove("activo"));
+  b.classList.add("activo"); filtro = b.dataset.f; cargarContactos(true);
+});
+
+// ---------- conversación
+async function abrir(id) {
+  const { data: c } = await db.from("contactos").select("*").eq("id", id).single();
+  if (!c) return;
+  actual = c;
+  $("app").classList.add("viendo");
+  ["cabecera", "datos", "mensajes", "redactar"].forEach((x) => $(x).classList.remove("oculto"));
+  $("sinChat").classList.add("oculto");
+  pintarCabecera();
+  const { data: ms } = await db.from("mensajes").select("*").eq("contacto_id", id).order("creado", { ascending: false }).limit(300);
+  $("mensajes").innerHTML = "";
+  (ms || []).reverse().forEach(agregarMensaje);
+  $("mensajes").scrollTop = $("mensajes").scrollHeight;
+  if (c.no_leidos > 0) accion("leido");
+  pintarLista(false);
+}
+function pintarCabecera() {
+  const c = actual;
+  $("nombre").textContent = c.nombre || tel(c.wa_id);
+  $("telefono").textContent = tel(c.wa_id) + (c.requiere_humano ? " · 🔔 necesita una persona" : "") + (c.pausado ? " · Valentina en pausa" : "");
+  $("pausar").classList.toggle("oculto", !!c.pausado);
+  const d = c.datos || {};
+  const partes = [["Servicio", d.servicio], ["Sede", d.sede], ["Fecha", d.fecha_tentativa], ["Personas", d.personas], ["Peso", d.peso], ["Etapa", c.etapa]]
+    .filter(([, v]) => v).map(([k, v]) => `<b>${k}:</b> ${esc(v)}`);
+  $("datos").innerHTML = partes.join(" · ") || "Sin datos capturados todavía.";
+}
+function agregarMensaje(m) {
+  const el = document.createElement("div");
+  const quien = m.direccion === "entrante" ? "Cliente" : m.autor === "bot" ? "Valentina 🤖" : m.autor === "historial" ? "Spekgen" : m.autor.split("@")[0];
+  const tipo = m.tipo !== "texto" && !m.texto ? `[${m.tipo}]` : "";
+  el.className = `msg ${m.direccion} ${m.autor === "bot" ? "bot" : ""} ${m.estado === "fallido" ? "fallido" : ""}`;
+  el.innerHTML = `${esc(m.texto || tipo)}<div class="pie">${esc(quien)} · ${new Date(m.creado).toLocaleString("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}${m.estado === "fallido" ? " · ⚠️ no se envió" : ""}</div>`;
+  $("mensajes").appendChild(el);
+}
+$("volver").onclick = () => { $("app").classList.remove("viendo"); actual = null; pintarLista(false); };
+
+async function accion(nombre, extra = {}) {
+  const { data } = await db.auth.getSession();
+  const r = await fetch(FUNCION, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + data.session.access_token },
+    body: JSON.stringify({ accion: nombre, contacto_id: actual.id, ...extra }),
+  });
+  return { ok: r.ok, cuerpo: await r.json().catch(() => ({})) };
+}
+$("redactar").onsubmit = async (e) => {
+  e.preventDefault();
+  const texto = $("texto").value.trim();
+  if (!texto || !actual) return;
+  $("enviar").disabled = true;
+  const r = await accion("enviar", { texto });
+  $("enviar").disabled = false;
+  if (r.ok) { $("texto").value = ""; }
+  else alert("No se pudo enviar. Si el cliente no ha escrito en las últimas 24 horas, WhatsApp no permite mandarle texto libre.\n\n" + (r.cuerpo.error || ""));
+};
+$("texto").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 760) { e.preventDefault(); $("redactar").requestSubmit(); } };
+$("pausar").onclick = async () => { if ((await accion("pausar")).ok) { actual.pausado = true; pintarCabecera(); } };
+$("reactivar").onclick = async () => { if ((await accion("reactivar")).ok) { actual.pausado = false; actual.requiere_humano = false; pintarCabecera(); } };
+
+// ---------- en vivo
+function escuchar() {
+  if (canal) return;
+  canal = db.channel("bandeja")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensajes" }, (p) => {
+      if (actual && p.new.contacto_id === actual.id) {
+        agregarMensaje(p.new);
+        $("mensajes").scrollTop = $("mensajes").scrollHeight;
+        if (p.new.direccion === "entrante") accion("leido");
+      }
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "contactos" }, (p) => {
+      const c = p.new; if (!c?.id) return;
+      const i = contactos.findIndex((x) => x.id === c.id);
+      if (i >= 0) contactos.splice(i, 1);
+      contactos.unshift(c);
+      if (actual?.id === c.id) { actual = c; pintarCabecera(); }
+      pintarLista(false);
+    })
+    .subscribe();
+}
+
+iniciar();
+</script>
+</body>
+</html>
